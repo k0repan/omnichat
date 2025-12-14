@@ -23,6 +23,21 @@ class Base(AsyncAttrs, DeclarativeBase):
     updated_at: Mapped[updated_at]
 
 
+class Operator(Base):
+    id: Mapped[int_pk]
+    username: Mapped[str]
+    full_name: Mapped[str]
+    password_hash: Mapped[str]
+    max_concurrent_tickets: Mapped[int]
+
+    def __str__(self):
+        return (f"{self.__class__.__name__}(id={self.id}, "
+                f"full_name={self.full_name}, username={self.username})")
+    
+    def __repr__(self):
+        return self.__str__()
+
+
 class User(Base):
     id: Mapped[int_pk]
     phone: Mapped[str]

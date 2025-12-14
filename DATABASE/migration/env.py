@@ -1,6 +1,3 @@
-import sys
-sys.path.insert(0, "..")
-
 import asyncio
 from logging.config import fileConfig
 
@@ -10,8 +7,12 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
+import sys
+from os.path import dirname, abspath
+sys.path.insert(0, "../")
+
 from DATABASE.db_models import Base
-from DATABASE.db_class import DB_URL
+from UTILS.utils import DB_URL
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

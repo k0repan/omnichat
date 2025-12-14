@@ -119,11 +119,6 @@
                     "arg": "restart_router"
                 },
                 {
-                    "label": "🔧 Вызвать техника",
-                    "action": "func",
-                    "arg": "request_technician"
-                },
-                {
                     "label": "💰 Аренда оборудования",
                     "action": "menu",
                     "arg": "/equipment_rental"

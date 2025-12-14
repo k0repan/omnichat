@@ -5,29 +5,57 @@ services:
     container_name: omnichat-postgres
     restart: always
     environment:
-      POSTGRES_DB: omnichat
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - 5232:5432
+      - ${DB_PORT}:5432
     
-  adminer:
-    image: adminer:latest
-    container_name: omnichat-adminer
+  phpmyadmin:
+    image: phpmyadmin
     restart: always
+    container_name: omnichat-phpmyadmin
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=database
+      - PMA_PORT=5432
+      - PMA_USER=${DB_USER}
+      - PMA_PASSWORD=${DB_PASSWORD}
     ports:
-      - 8080:8080
+      - 8080:80
+    depends_on:
+      - postgres
 
   api:
     build:
-      context: ./FAST_API
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: FAST_API/Dockerfile
     container_name: omnichat-api
     ports:
       - 8000:8000
     environment:
-      - DATABASE_URL=postgresql://user:admin@localhost:5232/omnichat
-      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - CORS_ORIGINS=http://localhost:3000,http://frontend:3000
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: omnichat-frontend
+    ports:
+      - 3000:3000
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    depends_on:
+      - postgres
+    
 
   bot_tg:
     build:
